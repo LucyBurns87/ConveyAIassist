@@ -10,6 +10,12 @@ ConveyAIassist is a residential conveyancing document review assistant for Engla
 - **Source citations:** inspect supporting quotes in the source viewer; quotes that cannot be verified are flagged.
 - **Enquiries and reports:** edit draft enquiries and export a completed review as a Word report.
 
+<img width="881" height="454" alt="image" src="https://github.com/user-attachments/assets/6ac770a7-802e-49ba-b9be-78cae40a2545" />
+
+
+<img width="729" height="443" alt="image" src="https://github.com/user-attachments/assets/3a3c96d2-0252-418e-b240-dd7c9f01dd25" />
+
+
 ## Getting started on Windows
 
 **Requirements:** Python 3.10 or later, Node.js/npm and PowerShell. npm is used to launch the Python application; the frontend uses server-rendered Jinja templates rather than a Node.js server.
