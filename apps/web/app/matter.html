@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{# Matter workspace: documents, AI findings with citations, draft enquiries, export #}
+{# Auto-refresh while the background review is running #}
+{% block head %}{% if m.review_status == "processing" %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block body %}
+<h1>{{ m.reference }} <span class="mut">{{ m.address }} - {{ m.client }} ({{ m.side }})</span></h1>
+{% if not ai_on %}<p class="warn">No AI key configured: running in keyword-rule demo mode. Set ANTHROPIC_API_KEY for full AI review.</p>{% endif %}
+
+<div class="card"><h3>Documents</h3>
+<form method="post" action="/matters/{{ m.id }}/upload" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="file" name="files" multiple accept=".pdf,.docx" required>
+<button class="sec">Upload PDF / Word</button></form>
+<table><tr><th>File</th><th>Type</th><th>Status</th><th></th></tr>
+{% for d in docs %}<tr><td>{{ d.filename }}</td>
+<td>{{ d.doc_type or "-" }}{% if d.doc_conf %} <span class="mut">({{ (d.doc_conf * 100)|round|int }}%)</span>{% endif %}</td>
+<td>{{ d.status }}{% if d.note %} <span class="err">{{ d.note }}</span>{% endif %}</td>
+<td><a href="/documents/{{ d.id }}/view">Open</a></td></tr>
+{% else %}<tr><td colspan="4" class="mut">No documents uploaded.</td></tr>{% endfor %}</table>
+{% if docs %}<form method="post" action="/matters/{{ m.id }}/analyse" style="margin-top:10px">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button {% if m.review_status == "processing" %}disabled{% endif %}>{{ "Analysing..." if m.review_status == "processing" else "Run AI review" }}</button>
+{% if m.review_status == "done" %}<a class="btn sec" href="/matters/{{ m.id }}/report.docx">Export report (.docx)</a>{% endif %}
+</form>{% endif %}
+{% if m.review_status == "error" %}<p class="err">Review failed: {{ m.review_error }}</p>{% endif %}</div>
+
+{% for cat, title in [("risk", "Title and contract risks"), ("discrepancy", "Cross-document discrepancies")] %}
+<div class="card"><h3>{{ title }}</h3>
+{% for f in finds if f.category == cat %}{% include "finding.html" %}
+{% else %}<p class="mut">{{ "Run a review to see results." if m.review_status != "done" else "None identified." }}</p>{% endfor %}</div>
+{% endfor %}
+
+<div class="card" id="enquiries"><h3>Draft enquiries</h3>
+{% for e in enq %}<form method="post" action="/matters/{{ m.id }}/enquiries/{{ e.id }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="text" rows="3">{{ e.text }}</textarea>
+<select name="status" style="width:auto">{% for s in ["draft", "approved", "rejected"] %}<option {{ "selected" if e.status == s }}>{{ s }}</option>{% endfor %}</select>
+<button class="sec">Save</button></form>
+{% else %}<p class="mut">No enquiries yet.</p>{% endfor %}</div>
+{% endblock %}

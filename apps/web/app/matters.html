@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Your matters | ConveyAIassist{% endblock %}
+{% block body_class %}dashboard{% endblock %}
+{% block header %}
+<header class="dashboard-header">
+	<a class="dashboard-logo" href="/" aria-label="ConveyAIassist home"><span class="logo-mark" aria-hidden="true">✳</span> ConveyAIassist<span class="logo-dot">.</span></a>
+	<nav class="dashboard-nav" aria-label="Workspace navigation">
+		<a class="dashboard-nav-current" href="/matters" aria-current="page">Your matters</a>
+		<span class="dashboard-user">{{ user.name }}</span>
+		<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="dashboard-signout">Sign out <span aria-hidden="true">↗</span></button></form>
+	</nav>
+</header>
+{% endblock %}
+{% block body %}
+<div class="dashboard-content">
+	<section class="dashboard-intro" aria-labelledby="dashboard-title">
+		<div>
+			<p class="eyebrow"><span class="dashboard-dot"></span> YOUR CONVEYANCING WORKSPACE</p>
+			<h1 id="dashboard-title">Your matters<span>.</span></h1>
+			<p>Welcome back, {{ user.name }}. Let’s make room for the work that matters.</p>
+		</div>
+		<a class="dashboard-primary dashboard-intro-action" href="#new-matter"><span aria-hidden="true">＋</span> New matter</a>
+		<span class="dashboard-intro-spark" aria-hidden="true">✳</span>
+	</section>
+
+	<section class="dashboard-summary" aria-label="Matter overview">
+		<div class="summary-card"><span class="summary-icon lavender" aria-hidden="true">▤</span><div><p>Total matters</p><strong>{{ matters|length }}</strong></div><span class="summary-note">YOUR WORKSPACE</span></div>
+		<div class="summary-card"><span class="summary-icon yellow" aria-hidden="true">✓</span><div><p>Reviews complete</p><strong>{{ matters|selectattr('review_status', 'equalto', 'done')|list|length }}</strong></div><span class="summary-note">READY TO EXPLORE</span></div>
+		<div class="summary-card"><span class="summary-icon peach" aria-hidden="true">✳</span><div><p>In progress</p><strong>{{ matters|selectattr('review_status', 'equalto', 'processing')|list|length }}</strong></div><span class="summary-note">REVIEWS RUNNING</span></div>
+	</section>
+
+	<div class="dashboard-grid">
+		<section class="dashboard-panel matter-list" aria-labelledby="matter-list-title">
+			<div class="panel-heading"><div><p class="eyebrow">ALL IN ONE PLACE</p><h2 id="matter-list-title">Your matters</h2><p>All your conveyancing work, together.</p></div><span class="matter-count">{{ matters|length }} total</span></div>
+			{% if matters %}
+			<div class="matter-table-wrap"><table class="matter-table">
+				<thead><tr><th scope="col">Reference</th><th scope="col">Property</th><th scope="col">Client</th><th scope="col">Review</th><th scope="col"><span class="sr-only">Open matter</span></th></tr></thead>
+				<tbody>{% for m in matters %}
+				<tr><td><a class="matter-reference" href="/matters/{{ m.id }}">{{ m.reference }}</a></td><td>{{ m.address }}</td><td>{{ m.client }}</td><td><span class="review-status status-{{ m.review_status if m.review_status in ['none', 'processing', 'done', 'error'] else 'other' }}"><span aria-hidden="true">●</span> {{ {'none': 'Not started', 'processing': 'In progress', 'done': 'Complete', 'error': 'Review failed'}.get(m.review_status, m.review_status) }}</span></td><td><a class="matter-open" href="/matters/{{ m.id }}" aria-label="Open matter {{ m.reference }}">↗</a></td></tr>
+				{% endfor %}</tbody>
+			</table></div>
+			{% else %}
+			<div class="matter-empty"><div class="empty-icon" aria-hidden="true">✳</div><h3>A fresh start awaits.</h3><p>Your matters will appear here. Create your first one to get started.</p><a href="#new-matter">Create your first matter <span aria-hidden="true">↗</span></a></div>
+			{% endif %}
+		</section>
+
+		<section class="dashboard-panel create-panel" id="new-matter" aria-labelledby="new-matter-title">
+			<div class="create-heading"><span class="create-icon" aria-hidden="true">＋</span><div><p class="eyebrow">LET'S GET STARTED</p><h2 id="new-matter-title">New matter<span>.</span></h2></div></div>
+			<p class="create-description">A few details are all you need to get started.</p>
+			<form method="post" action="/matters" class="create-form">
+				<input type="hidden" name="csrf" value="{{ csrf }}">
+				<label for="matter-reference">Reference</label><input id="matter-reference" name="reference" placeholder="e.g. MAT-001" required>
+				<label for="matter-client">Client</label><input id="matter-client" name="client" placeholder="Client name" required>
+				<label for="matter-address">Property address</label><input id="matter-address" name="address" placeholder="Enter property address" required>
+				<label for="matter-side">Acting for</label><select id="matter-side" name="side"><option value="buyer">Buyer</option><option value="seller">Seller</option></select>
+				<button class="dashboard-primary create-submit" type="submit">Create matter <span aria-hidden="true">→</span></button>
+			</form>
+			<p class="create-footnote"><span aria-hidden="true">✦</span> A brighter way to keep things moving.</p>
+		</section>
+	</div>
+	<p class="dashboard-bottom-note">Made for more clarity, every step of the way. <span aria-hidden="true">✳</span></p>
+</div>
+{% endblock %}

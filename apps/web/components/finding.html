@@ -1,0 +1,7 @@
+{# One finding with its source citations; each citation deep-links to the exact document, page and clause #}
+<div style="margin-bottom:14px"><span class="tag {{ f.severity }}">{{ f.severity }}</span> <b>{{ f.title }}</b>
+<p>{{ f.detail }}</p>{% if f.recommendation %}<p class="mut">Recommendation: {{ f.recommendation }}</p>{% endif %}
+{% for ci in cites[f.id] %}<div class="cite {{ '' if ci.verified else 'bad' }}">
+<a href="/documents/{{ ci.doc_id }}/view?seg={{ ci.segment_id }}#seg-{{ ci.segment_id }}"><b>{{ ci.filename }}</b>{% if ci.page %}, p.{{ ci.page }}{% endif %}{% if ci.clause %}, cl. {{ ci.clause }}{% endif %}</a>
+- "{{ ci.quote }}"{% if not ci.verified %} <b class="err">quote not verified</b>{% endif %}</div>{% endfor %}
+</div>

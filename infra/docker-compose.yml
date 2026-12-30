@@ -1,0 +1,14 @@
+# Run from repo root: docker compose -f infra/docker-compose.yml up --build
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    env_file: ../.env
+    environment:
+      DATA_DIR: /data
+      COOKIE_SECURE: "false"  # set true behind HTTPS
+    ports: ["8000:8000"]
+    volumes: ["app-data:/data"]
+volumes:
+  app-data:

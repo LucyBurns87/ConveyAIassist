@@ -1,0 +1,12 @@
+<!doctype html>
+{# Shared page layout: header, sign-out form, and content block #}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ConveyAIassist{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">{% block head %}{% endblock %}</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block header %}<header><a href="/">ConveyAIassist<span class="brand-dot">.</span></a>
+{% if user %}<span>{{ user.name }}
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Sign out</button></form></span>{% endif %}
+</header>{% endblock %}
+<main>{% block body %}{% endblock %}</main>
+</body></html>

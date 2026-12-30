@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# Source viewer: the cited segment is highlighted and scrolled into view; PDFs open at the cited page #}
+{% block body %}
+<h2>{{ d.filename }} <span class="mut">{{ d.doc_type or "" }}</span></h2>
+<p><a href="/matters/{{ d.matter_id }}">&larr; Back to matter</a></p>
+<div class="{{ 'view' if d.kind == 'pdf' else '' }}">
+{% if d.kind == "pdf" %}<iframe src="/documents/{{ d.id }}/file#page={{ target.page if target and target.page else 1 }}" title="Original PDF"></iframe>{% endif %}
+<div class="segs">
+{% for r in rows %}<div class="seg {{ 'on' if r.s.id == seg }}" id="seg-{{ r.s.id }}">
+<span class="mut">{% if r.s.page %}p.{{ r.s.page }}{% endif %}{% if r.s.clause %} cl. {{ r.s.clause }}{% endif %}</span><br>{{ r.html }}</div>{% endfor %}
+</div></div>
+<script src="/lib/scroll.js"></script>
+{% endblock %}

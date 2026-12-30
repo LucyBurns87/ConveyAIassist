@@ -1,0 +1,10 @@
+{
+  "docTypes": [
+    "Contract", "Official Copy of Register", "Title Plan", "Property Information Form (TA6)",
+    "Fittings and Contents Form (TA10)", "Leasehold Information Form (TA7)", "Lease", "Management Pack",
+    "Local Search", "Drainage and Water Search", "Environmental Search", "Transfer Deed",
+    "Mortgage Offer", "Survey/Report", "EPC", "Other"
+  ],
+  "severities": ["high", "medium", "low"],
+  "categories": ["risk", "discrepancy"]
+}
